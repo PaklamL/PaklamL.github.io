@@ -1,0 +1,112 @@
+.knit-panel {
+  color: #d2e7d8;
+  font: 1rem / 1.6 system-ui, sans-serif;
+}
+
+.knit-panel :is(h1, h2, h3) {
+  color: #f5fbf5;
+  text-wrap: balance;
+}
+
+.knit-panel h2 {
+  margin: 0 0 0.75rem;
+  font: 400 clamp(1.45rem, 4vw, 2rem) / 1.2 Georgia, serif;
+}
+
+.knit-panel h3 {
+  margin: 1.25rem 0 0.45rem;
+  font: 400 1.2rem / 1.35 Georgia, serif;
+}
+
+.knit-panel :is(ul, ol, dl) {
+  margin-block: 0.75rem;
+}
+
+.knit-panel :is(ul, ol):not(.knit-entries) {
+  padding-inline-start: 1.5rem;
+}
+
+.knit-panel li + li,
+.knit-panel dd + dt {
+  margin-top: 0.45rem;
+}
+
+.knit-panel dt {
+  color: #f5fbf5;
+  font-weight: 600;
+}
+
+.knit-panel dd {
+  margin-inline-start: 0;
+}
+
+.knit-panel p + p {
+  margin-top: 0.75rem;
+}
+
+.knit-entries {
+  margin-top: 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.knit-panel .knit-entries li,
+.knit-section {
+  margin: 0;
+  padding-block: 1.3rem;
+  border-top: 1px solid #d7efdd40;
+  scroll-margin-block-start: 1rem;
+}
+
+.knit-panel .knit-entries h2 {
+  margin-bottom: 0.3rem;
+}
+
+.knit-panel .knit-contents {
+  margin-block: 1.5rem;
+}
+
+.knit-contents .knit-contents-title {
+  color: #f5fbf5;
+  font: 400 1.2rem / 1.35 Georgia, serif;
+}
+
+.knit-panel .knit-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.knit-panel table {
+  width: 100%;
+  margin-block: 1rem;
+  border-collapse: collapse;
+}
+
+.knit-panel caption {
+  padding-bottom: 0.5rem;
+  color: #f5fbf5;
+  text-align: start;
+}
+
+.knit-panel :is(th, td) {
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid #d7efdd40;
+  text-align: start;
+  vertical-align: top;
+}
+
+.knit-panel th {
+  color: #f5fbf5;
+  font-weight: 600;
+}
+
+.knit-panel .knit-check {
+  margin-top: 1rem;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid #d7efdd80;
+}
+
+.knit-panel .knit-pattern {
+  font-variant-numeric: tabular-nums;
+}

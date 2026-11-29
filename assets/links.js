@@ -3,13 +3,15 @@
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const letterPattern = /\p{L}/u;
+  const controlSelector = "a[href], button, summary, label, [role='button'], [role='link']";
 
-  function prepareLetters(link) {
-    const characterPattern = letterPattern.test(link.textContent) ? letterPattern : /[\p{N}\p{P}]/u;
-    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT, {
+  function prepareLetters(control) {
+    const characterPattern = letterPattern.test(control.textContent) ? letterPattern : /[\p{N}\p{P}]/u;
+    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        const hidden = node.parentElement.closest("svg, script, style, [hidden], [aria-hidden='true']");
-        return !hidden && characterPattern.test(node.data)
+        const parent = node.parentElement;
+        const skip = parent.closest("svg, script, style, [hidden], [aria-hidden='true'], .tremble-label");
+        return !skip && parent.closest(controlSelector) === control && characterPattern.test(node.data)
           ? NodeFilter.FILTER_ACCEPT
           : NodeFilter.FILTER_REJECT;
       }
@@ -17,7 +19,8 @@
     const textNodes = [];
     while (walker.nextNode()) textNodes.push(walker.currentNode);
 
-    const letters = [];
+    const letters = Array.from(control.querySelectorAll(".tremble-letter"))
+      .filter(letter => letter.closest(controlSelector) === control);
     for (const node of textNodes) {
       const label = document.createElement("span");
       label.className = "tremble-label";
@@ -70,8 +73,14 @@
     return { ...randomOffset(2), duration: randomBetween(42, 138) / 3 };
   }
 
-  function animateLink(link) {
-    const idle = link.hasAttribute("data-idle-tremble");
+  function canAnimate(control) {
+    const input = control instanceof HTMLLabelElement ? control.control : control;
+    return control.isConnected && input && !input.matches(":disabled, [aria-disabled='true']") &&
+      !control.closest("[hidden], [inert], [aria-hidden='true'], [data-tremble-hidden]");
+  }
+
+  function animateControl(control) {
+    const idle = control.hasAttribute("data-idle-tremble");
     const animations = new Map();
     let letters;
     let hovered = false;
@@ -109,6 +118,10 @@
       }));
 
       function moveLetters(now) {
+        if (!canAnimate(control)) {
+          syncMotion();
+          return;
+        }
         for (const point of points) {
           point.start = Math.max(point.start, now - 100);
           while (now - point.start >= point.to.duration) {
@@ -128,10 +141,10 @@
       hoverFrame = requestAnimationFrame(moveLetters);
     }
 
-    function syncMotion() {
-      const paused = reducedMotion.matches || document.hidden || link.hasAttribute("data-tremble-hidden");
+    function syncMotion(refresh = false) {
+      const paused = reducedMotion.matches || document.hidden || !canAnimate(control);
       const nextMode = paused ? "still" : hovered ? "hover" : idle ? "idle" : "still";
-      if (mode === nextMode) return;
+      if (mode === nextMode && (!refresh || mode === "still")) return;
 
       mode = nextMode;
       for (const animation of animations.values()) animation.cancel();
@@ -143,7 +156,7 @@
       }
       if (mode === "still") return;
 
-      letters ??= prepareLetters(link);
+      letters = prepareLetters(control);
       if (!letters.length) return;
       if (mode === "hover") {
         startHoverTremble();
@@ -154,23 +167,60 @@
       }
     }
 
-    function updateHover(event) {
-      if (event.pointerType === "touch") return;
-      hovered = event.type === "pointerenter";
+    function setHovered(value) {
+      hovered = value;
       syncMotion();
     }
 
-    link.addEventListener("pointerenter", updateHover);
-    link.addEventListener("pointerleave", updateHover);
     if (idle) {
-      new MutationObserver(syncMotion).observe(link, { attributeFilter: ["data-tremble-hidden"] });
+      new MutationObserver(() => syncMotion()).observe(control, { attributeFilter: ["data-tremble-hidden"] });
     }
     syncMotion();
-    return syncMotion;
+    return { setHovered, syncMotion };
   }
 
-  const updateLinks = Array.from(document.querySelectorAll("a[href]"), animateLink);
-  const syncAll = () => updateLinks.forEach(updateLink => updateLink());
+  const states = new WeakMap();
+  function motionFor(control) {
+    if (!states.has(control)) states.set(control, animateControl(control));
+    return states.get(control);
+  }
+
+  const idleStates = Array.from(document.querySelectorAll("[data-idle-tremble]"), motionFor);
+  let hoveredControl = null;
+  const hoverChanges = new MutationObserver(() => {
+    motionFor(hoveredControl).syncMotion(true);
+    hoverChanges.takeRecords();
+  });
+
+  function updateHover(event) {
+    const control = event.target;
+    if (event.pointerType === "touch" || !(control instanceof Element) || !control.matches(controlSelector)) return;
+    if (event.type === "pointerleave" && control !== hoveredControl) return;
+    const next = event.type === "pointerenter" ? control : null;
+    if (next === hoveredControl) return;
+
+    hoverChanges.disconnect();
+    if (hoveredControl) motionFor(hoveredControl).setHovered(false);
+    hoveredControl = next;
+    if (next) {
+      motionFor(next).setHovered(true);
+      hoverChanges.observe(next, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributeFilter: ["disabled", "aria-disabled", "hidden", "inert"]
+      });
+    }
+  }
+
+  function syncAll() {
+    idleStates.forEach(state => state.syncMotion());
+    if (hoveredControl) motionFor(hoveredControl).syncMotion();
+    hoverChanges.takeRecords();
+  }
+
+  document.addEventListener("pointerenter", updateHover, true);
+  document.addEventListener("pointerleave", updateHover, true);
   reducedMotion.addEventListener("change", syncAll);
   document.addEventListener("visibilitychange", syncAll);
 })();

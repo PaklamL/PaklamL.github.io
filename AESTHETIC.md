@@ -17,7 +17,7 @@ Build on the feel of a quiet personal notebook. Give the ink background room and
 ## Motion and links
 
 - Reuse the shared ink animation. The background drifts slowly and responds to the pointer. Keep the CSS gradient fallback and honor reduced-motion preferences. [Ink animation](assets/ink.js)
-- Keep text links underline-free with a visible keyboard focus outline. On hover, letters tremble continuously and independently. Their direction, distance, and timing keep changing throughout the hover.
+- Keep text links underline-free and give keyboard-focusable controls a visible focus outline. Whenever a pointer hovers over a clickable label, including a link, button, disclosure heading, or form option, use the same continuous tremble. Its letters move independently with changing direction, distance, and timing. Keep the click target steady and honor reduced-motion preferences. [Shared hover animation](assets/links.js)
 - Keep the homepage poem's idle tremble in short, irregular bursts. Use `data-idle-tremble` deliberately for links that need this behavior. Let the poem rise, shrink, and fade as the reader scrolls down. [Link animation](assets/links.js)
 - Keep the poem's words and citation as separate click targets. The words scroll to the collection. The small superscript source marker and the dots share the Wikisource link. [Homepage](index.html)
 
