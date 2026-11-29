@@ -69,14 +69,42 @@
       list-style: none;
     }
 
-    .collection li {
+    .collection > ul > li {
       padding: 1.25rem 0;
       border-top: 1px solid #d7efdd40;
     }
 
-    .collection h3 {
+    .collection h3,
+    .collection summary {
       margin: 0 0 0.35rem;
       font: 400 1.35rem / 1.25 Georgia, serif;
+    }
+
+    .collection summary {
+      margin: 0;
+      padding-block: 0.55rem;
+      color: #efffd5;
+      cursor: pointer;
+      scroll-margin-block-start: 1rem;
+    }
+
+    .collection summary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    .collection details ul {
+      margin: 0.5rem 0 0 1.25rem;
+    }
+
+    .collection details li {
+      border-top: 1px solid #d7efdd40;
+    }
+
+    .collection details a {
+      display: block;
+      padding-block: 0.65rem;
+      font: 400 1.15rem / 1.4 Georgia, serif;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -121,8 +149,15 @@
           <p>A few slow songs for watching the rain run down the window.</p>
         </li>
         <li>
-          <h3><a href="./notes/ink/index.html">A small experiment</a></h3>
-          <p>A corner for little browser sketches, like the ink moving behind this page.</p>
+          <details>
+            <summary id="collections">Collections</summary>
+            <ul role="list">
+              <li><a href="./collections/driving/index.html">Driving</a></li>
+              <li><a href="./collections/dutch/index.html">Dutch</a></li>
+              <li><a href="./collections/knit/index.html">Knit</a></li>
+              <li><a href="./collections/music/index.html">Music</a></li>
+            </ul>
+          </details>
         </li>
       </ul>
     </section>
@@ -131,6 +166,7 @@
     const intro = document.querySelector(".intro");
     const title = intro.querySelector("h1");
     const titleLink = title.querySelector("[data-idle-tremble]");
+    const collections = document.querySelector("#collections");
     let titleFrame = null;
 
     function updateTitle() {
@@ -146,8 +182,14 @@
       if (titleFrame === null) titleFrame = requestAnimationFrame(updateTitle);
     }
 
+    function openLinkedCollections() {
+      if (window.location.hash === "#collections") collections.parentElement.open = true;
+    }
+
     window.addEventListener("scroll", scheduleTitleUpdate, { passive: true });
     window.addEventListener("resize", scheduleTitleUpdate);
+    window.addEventListener("hashchange", openLinkedCollections);
+    openLinkedCollections();
     updateTitle();
   </script>
 </body>
