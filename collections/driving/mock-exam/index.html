@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock theory exam</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../driving.css">
+  <script src="../../../assets/ink.js" defer></script>
+  <script src="../../../assets/links.js" defer></script>
+  <script src="./questions.js" defer></script>
+  <script src="./exam.js" defer></script>
+</head>
+<body>
+  <main class="note-page">
+    <article class="reading-panel driving-panel exam-panel">
+      <h1>Mock theory exam</h1>
+      <p>Flanders Category B. An independent practice exam with original questions and sign drawings.</p>
+      <p>Based on the rules in force in November 2026. The <a href="https://www.ejustice.just.fgov.be/eli/besluit/2024/06/03/2024005817/justel">new road code</a> is scheduled for 1 June 2027.</p>
+
+      <form id="exam-setup" hidden>
+        <p>Each attempt has 50 questions. Pass with at least 41 points. Wrong answers cost one point, or five for questions about maximum speed and certain serious offences. Skipped or unanswered questions cost one point.</p>
+        <p>Timed practice gives you 15 seconds from the moment each question appears. Your selection counts when time runs out. The official exam reads the question aloud before your answer time begins.</p>
+        <fieldset>
+          <legend>Choose a mode</legend>
+          <label><input type="radio" name="mode" value="timed" checked> Timed</label>
+          <label><input type="radio" name="mode" value="untimed"> Untimed</label>
+        </fieldset>
+        <button type="submit">Start exam</button>
+      </form>
+      <noscript><p>Enable JavaScript to take the practice exam. The study guide works without it.</p></noscript>
+
+      <form id="exam-question" hidden>
+        <div class="exam-meta">
+          <h2 id="exam-progress"></h2>
+          <p id="exam-clock" role="timer"></p>
+        </div>
+        <fieldset>
+          <legend id="exam-prompt" tabindex="-1" aria-describedby="exam-progress exam-illustration"></legend>
+          <div id="exam-illustration"></div>
+          <div id="exam-options"></div>
+        </fieldset>
+        <div class="exam-actions">
+          <button id="exam-next" type="submit" disabled>Next question</button>
+          <button id="exam-skip" class="exam-skip" type="button">Skip question</button>
+        </div>
+      </form>
+
+      <section id="exam-result" aria-labelledby="exam-score" hidden>
+        <h2 id="exam-score" tabindex="-1"></h2>
+        <p id="exam-summary"></p>
+        <button id="exam-retry" type="button">Start a new attempt</button>
+        <div class="exam-review" id="exam-review">
+          <h3>Review missed questions</h3>
+          <ol id="exam-mistakes" role="list"></ol>
+        </div>
+      </section>
+
+      <nav class="driving-nav" aria-label="Page navigation">
+        <a href="../index.html">Back to Driving</a>
+        <a href="../theory/index.html">Theory study guide</a>
+        <a href="https://www.vlaanderen.be/mobiliteit-en-openbare-werken/auto-en-motor/rijbewijzen-en-rijopleiding/rijbewijs-b-voor-auto/theorie-examen-voor-rijbewijs-b">Official exam format</a>
+      </nav>
+    </article>
+  </main>
+</body>
+</html>
